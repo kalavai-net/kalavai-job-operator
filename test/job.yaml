@@ -1,12 +1,12 @@
 apiVersion: kalavai.net/v1
 kind: KalavaiJob
 metadata:
-  name: job-test
+  name: agent
 spec:
   suspend: false
   template:
-    chart: serverless # <-- name of the template to deploy
-    version: "0.0.7"
+    chart: surfsense # <-- name of the template to deploy
+    version: "0.0.1"
     repo: kalavai-template
     values:
       containerImage: nginx
