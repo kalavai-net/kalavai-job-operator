@@ -44,21 +44,6 @@ spec:
                       type: object
                       description: Values for the corresponding template. For documentation, see https://github.com/kalavai-net/kalavai-templates
                       x-kubernetes-preserve-unknown-fields: true
-                priorityClassName:
-                  type: string
-                  description: Priority class for the job
-                replicas:
-                  type: integer
-                  description: Number of replicas of the job to deploy
-                nodeSelectors:
-                  type: object
-                  additionalProperties:
-                    type: array
-                    items:
-                      type: string
-                nodeSelectorsOps:
-                  type: string
-                  description: how to concatenate node selectors (OR, AND)
                 suspend:
                   type: boolean
                   default: false

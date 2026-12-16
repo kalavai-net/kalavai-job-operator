@@ -28,9 +28,6 @@ def _generate_helm_release_spec(name, job_spec, job_id):
     chart = job_spec.get('template', {}).get("chart", None)
     version = job_spec.get('template', {}).get("version", None)
     repo = job_spec.get('template', {}).get("repo", "kalavai-templates")
-    priority_class = job_spec.get('priorityClassName', None)
-    node_selectors = job_spec.get('nodeSelectors', None)
-    node_selectors_ops = job_spec.get('nodeSelectorsOps', "OR")
     
     if not values:
         logger.warning(f"KalavaiJob '{name}' updated with empty template.values")
@@ -47,9 +44,6 @@ def _generate_helm_release_spec(name, job_spec, job_id):
         values["system"] = {}
 
     values["system"].update({
-        "priorityClassName": priority_class,
-        "nodeSelectors": node_selectors,
-        "nodeSelectorsOps": node_selectors_ops,
         "jobId": job_id
     })
     
