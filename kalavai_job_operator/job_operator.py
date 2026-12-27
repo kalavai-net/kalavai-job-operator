@@ -2,6 +2,7 @@ import os
 import uuid
 import hashlib
 import logging
+import time
 
 import kopf
 from kubernetes import client, config
@@ -208,6 +209,17 @@ def _helm_release_exists(name, namespace):
         raise
 
 
+def _wait_for_helm_release_deletion(name, namespace, timeout=180, poll_interval=5):
+    deadline = time.monotonic() + timeout
+    while _helm_release_exists(name, namespace):
+        if time.monotonic() >= deadline:
+            raise TimeoutError(
+                f"Timed out waiting for HelmRelease '{_truncate_name(name)}' "
+                f"in namespace '{namespace}' to be deleted"
+            )
+        time.sleep(poll_interval)
+
+
 @kopf.on.field(KALAVAI_GROUP, KALAVAI_API_VERSION, KALAVAI_PLURAL, field='spec.suspend')
 def suspend_fn(old, new, spec, body, name, namespace, patch, logger, **kwargs):
     """
@@ -304,6 +316,7 @@ def update_fn(old, new, spec, name, body, namespace, patch, logger, **kwargs):
     logger.info(f"---> Updating KalavaiJob '{name}' in namespace '{namespace}'")
     
     delete(body=body, namespace=namespace, logger=logger)
+    _wait_for_helm_release_deletion(name, namespace)
     result = create(
         spec=spec,
         name=name,
