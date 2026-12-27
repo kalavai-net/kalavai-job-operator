@@ -280,11 +280,15 @@ def create_fn(spec, name, namespace, patch, logger, **kwargs):
 
     return result
 
-@kopf.on.field(KALAVAI_GROUP, KALAVAI_API_VERSION, KALAVAI_PLURAL, field='spec')
-def update_fn(spec, name, body, namespace, patch, logger, **kwargs):
+@kopf.on.update(KALAVAI_GROUP, KALAVAI_API_VERSION, KALAVAI_PLURAL)
+def update_fn(old, new, spec, name, body, namespace, patch, logger, **kwargs):
     """
     Update existing KalavaiJob with new spec
     """
+    if old is None or new is None or old.get('spec') == new.get('spec'):
+        logger.info(f"---> No changes detected for KalavaiJob '{name}', skipping update")
+        return
+
     logger.info(f"---> Spec for {name} changed! Updating resources...")
     
     if spec.get('suspend', False):
