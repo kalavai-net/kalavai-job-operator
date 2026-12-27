@@ -299,30 +299,18 @@ def update_fn(spec, name, body, namespace, patch, logger, **kwargs):
 
     logger.info(f"---> Updating KalavaiJob '{name}' in namespace '{namespace}'")
     
-    helm_release = _generate_helm_release_spec(
+    delete(body=body, namespace=namespace, logger=logger)
+    result = create(
+        spec=spec,
         name=name,
-        job_spec=spec, 
+        namespace=namespace,
+        patch=patch,
+        logger=logger,
         job_id=job_id
     )
-    
-    # Directly patch the HelmRelease by name (same naming convention as create)
-    sanitized_name = _truncate_name(name)
-    try:
-        custom_api.patch_namespaced_custom_object(
-            HELM_GROUP,
-            HELM_API_VERSION,
-            namespace,
-            HELM_PLURAL,
-            sanitized_name,
-            helm_release
-        )
-        logger.info(f"---> Updated HelmRelease: {sanitized_name}")
-    
-    except client.exceptions.ApiException as e:
-        logger.warning(f"---> Exception when updating HelmRelease: {e}")
-    
+
     logger.info(f"---> KalavaiJob updated with id {job_id}")
-    return {'status': 'synced', 'job_id': job_id}
+    return result
     
     
 
