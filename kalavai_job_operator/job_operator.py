@@ -446,7 +446,7 @@ def pod_status_change(old, new, name, namespace, body, logger, **kwargs):
     restart_count = sum(c.get('restartCount', 0) for c in container_statuses)
     
     # Process restart and crash information
-    restart_info = {}
+    containers_info = {}
     crash_messages = []
     total_restarts = 0
     
@@ -507,12 +507,16 @@ def pod_status_change(old, new, name, namespace, body, logger, **kwargs):
                     'timestamp': status.get('startTime')
                 })
         
-        restart_info[container_name] = {
+        containers_info[container_name] = {
             'restartCount': container_restart_count,
             'ready': container_status.get('ready', False),
             'started': container_status.get('started', False),
             'state': list(container_status.get('state', {}).keys())[0] if container_status.get('state') else 'unknown'
         }
+
+    # overall containers status
+    total_containers = len(containers_info)
+    ready_containers = sum(1 for container in containers_info.values() if container['ready'])
     
     # Log summary information
     if total_restarts > 0 or crash_messages:
@@ -528,7 +532,10 @@ def pod_status_change(old, new, name, namespace, body, logger, **kwargs):
                     "nodeName": node_name,
                     "phase": phase,
                     "restarts": restart_count,
-                    "conditions": conditions
+                    "conditions": conditions,
+                    "containers": containers_info,
+                    "totalContainers": total_containers,
+                    "readyContainers": ready_containers
                 }
             }
         }
@@ -538,7 +545,7 @@ def pod_status_change(old, new, name, namespace, body, logger, **kwargs):
     if total_restarts > 0 or crash_messages:
         patch_body["status"]["health"] = {
             "totalRestarts": total_restarts,
-            "containerStatuses": restart_info,
+            "containerStatuses": containers_info,
             "crashEvents": crash_messages[-10:],  # Keep last 10 crash events
             "lastUpdated": status.get('startTime')
         }
